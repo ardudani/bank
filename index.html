@@ -38,6 +38,7 @@ button:disabled{opacity:.45;cursor:default}
 .row input{flex:1;font:800 16px Nunito,sans-serif;min-height:48px;border:0;border-radius:12px;padding:0 14px;background:#fffaf0;color:var(--dark)}
 .seg{display:flex;gap:8px}.seg button{flex:1;padding:10px 6px}.seg [aria-pressed=true]{background:#fffaf0;color:var(--dark)}
 #start{margin-top:28px}
+#inst{margin-top:24px;padding:14px 16px;border-radius:12px;background:var(--deep)}#inst strong{font-weight:800}#inst p{margin-top:6px;color:var(--soft)}#inst b{color:#fff}
 </style>
 <section id="setup">
 <div class="dice" id="hero"></div>
@@ -48,6 +49,10 @@ button:disabled{opacity:.45;cursor:default}
 <h2>Dados</h2><div class="seg" data-k="real"><button data-v="0">Virtuales</button><button data-v="1">Los nuestros</button></div>
 <h2>Plantarse en las 3 primeras tiradas</h2><div class="seg" data-k="early"><button data-v="1">Permitido</button><button data-v="0">No permitido</button></div>
 <button class="go" id="start">Empezar partida</button>
+<div id="inst" hidden><strong>Añádelo a tu pantalla de inicio</strong>
+<p data-os="ios"><b>iPhone:</b> en Safari, toca Compartir y luego «Añadir a pantalla de inicio».</p>
+<p data-os="android"><b>Android:</b> en Chrome, abre el menú ⋮ y toca «Instalar aplicación» o «Añadir a pantalla de inicio».</p>
+<p>Así se abre como una app y funciona sin internet.</p></div>
 </section>
 
 <style>
@@ -166,6 +171,11 @@ const boot=d=>{let x=d&&d.names?d:null;if(!x)try{x=JSON.parse(localStorage.getIt
 draw();
 const theme=document.querySelector('meta[name=theme-color]');
 new MutationObserver(()=>{theme.content=document.body.className==='risk'?'#b01c2e':'#0b5560'}).observe(document.body,{attributes:true,attributeFilter:['class']});
+// Instrucciones de instalación: solo las de este móvil, y ninguna si ya está instalada
+if(!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches){
+  const ua=navigator.userAgent,os=/Android/.test(ua)?'android':/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?'ios':'';
+  document.querySelectorAll('#inst [data-os]').forEach(p=>p.hidden=!!os&&p.dataset.os!==os);$('inst').hidden=false;
+}
 // Mantener la pantalla encendida durante la partida, si el navegador lo permite
 let lock=null;
 const awake=async()=>{if(!S.on||document.hidden||(lock&&!lock.released))return;try{lock=await navigator.wakeLock.request('screen')}catch{}};
